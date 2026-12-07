@@ -1,9 +1,9 @@
-GPU/CUDA Image Optimization for AI Workloads
+# GPU/CUDA Image Optimization for AI Workloads
 
-Research and implementation report
-Date: December 7, 2026
+## Research and implementation report
+## Date: December 7, 2026
 
-1. Objective
+### 1. Objective
 
 Investigate Docker image optimization for GPU/CUDA-based AI inference workloads, focusing on:
 
@@ -16,7 +16,7 @@ Image size and container cold-start performance.
 
 The implementation uses PyTorch and Hugging Face Transformers.
 
-2. Key findings
+### 2. Key findings
 CUDA base images
 Image	Contents	Usage
 base	CUDA runtime	Basic CUDA workloads
@@ -55,7 +55,7 @@ Lazy pull	Flexible model distribution, reduced initial transfer	Network and cach
 
 Recommendation: persistent model storage is a good default for production. Bake in small models where startup predictability is more important than image size.
 
-3. Implementation
+### 3. Implementation
 
 Reference stack:
 
@@ -77,7 +77,7 @@ Optional external model directory.
 
 The inference example loads a Transformers causal language model and executes text generation on CUDA when available.
 
-4. Before and after
+### 4. Before and after
 Area	Baseline	Optimized
 CUDA base	Devel	Runtime
 Build	Single stage	Multi-stage
@@ -90,44 +90,46 @@ Expected benefits include reduced production image size, improved incremental bu
 
 Actual performance improvements must be established by running the benchmark.
 
-5. Reproducible build
+### 5. Reproducible build
 
 Build optimized image:
 
-bash
+```bash
 DOCKER_BUILDKIT=1 docker build -t cuda-inference:optimized .
-
+```
 
 Build baseline image:
 
-bash
+```bash
 docker build -f Dockerfile.baseline -t cuda-inference:baseline .
-
+```
 
 Check image size:
 
-bash
+```bash
 docker image ls cuda-inference
-
+```
 
 Check layers:
 
-bash
+```bash
 docker history cuda-inference:optimized
+```
 
 
 Run GPU inference:
 
-bash
+```bash
 docker run --rm --gpus all cuda-inference:optimized
-
+```
 
 Run with mounted model weights:
 
-bash
+```bash
 docker run --rm --gpus all -v "$PWD/models:/models:ro" -e MODEL_PATH=/models/tiny-gpt2 cuda-inference:optimized
+```
 
-6. Benchmark methodology
+### 6. Benchmark methodology
 
 Measure:
 
@@ -156,7 +158,7 @@ Warm inference	TBD	TBD
 
 Do not treat image pull time, model loading time and GPU initialization time as the same measurement.
 
-7. Production recommendations
+### 7. Production recommendations
 Use CUDA runtime images in production.
 Use multi-stage builds.
 Pin CUDA, Python and framework versions.
@@ -167,7 +169,7 @@ Consider lazy pulling for large model catalogs.
 Use immutable model revisions.
 Prewarm models when first-request latency matters.
 Monitor VRAM, GPU utilization and inference latency.
-8. Conclusion
+### 8. Conclusion
 
 The most important optimization is separating build-time dependencies, application dependencies and model artifacts.
 
