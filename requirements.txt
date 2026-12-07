@@ -1,0 +1,18 @@
+# Deep learning framework
+torch==2.5.1
+torchvision==0.20.1
+
+# Numerical computing
+numpy<2.0
+
+# Image processing
+Pillow
+opencv-python-headless
+
+# API and serving
+fastapi
+uvicorn[standard]
+
+# Utilities
+requests
+tqdm
