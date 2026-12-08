@@ -1,18 +1,16 @@
-# Deep learning framework
+# Install torch and torchvision from the CUDA 12.4 PyTorch index in Dockerfile.
 torch==2.5.1
 torchvision==0.20.1
 
-# Numerical computing
-numpy<2.0
-
-# Image processing
-Pillow
-opencv-python-headless
-
-# API and serving
-fastapi
-uvicorn[standard]
-
-# Utilities
-requests
-tqdm
+# Application and model dependencies
+numpy==1.26.4
+Pillow==11.0.0
+opencv-python-headless==4.10.0.84
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+requests==2.32.3
+tqdm==4.67.1
+transformers==4.46.3
+huggingface-hub==0.26.2
+tokenizers==0.20.3
+safetensors==0.4.5
