@@ -73,7 +73,8 @@ Python virtual environment.
 BuildKit pip cache.
 CUDA runtime production stage.
 Application code copied independently.
-Optional external model directory.
+Model baked into the image by default, configurable with the build argument `MODEL_ID`.
+At runtime, `MODEL_PATH` can point to a mounted local model directory.
 
 The inference example loads a Transformers causal language model and executes text generation on CUDA when available.
 
@@ -117,6 +118,13 @@ docker history cuda-inference:optimized
 ```
 
 
+Build with BuildKit (the default reference model is baked in):
+
+```bash
+DOCKER_BUILDKIT=1 docker build -t cuda-inference:optimized .
+docker build -f Dockerfile.baseline -t cuda-inference:baseline .
+```
+
 Run GPU inference:
 
 ```bash
@@ -148,13 +156,15 @@ Run at least five trials per condition. Report median and p95 where appropriate.
 
 Results
 Metric	Baseline	Optimized
-Image size	TBD	TBD
-Image pull	TBD	TBD
-Container startup	TBD	TBD
-Model loading	TBD	TBD
-First inference	TBD	TBD
-Total cold-start	TBD	TBD
-Warm inference	TBD	TBD
+Image size	Not measured†	Not measured†
+Image pull median (5 trials)	Not measured†	Not measured†
+Container run median (5 trials)	Not measured†	Not measured†
+Model loading	Printed per run; median not aggregated†	Printed per run; median not aggregated†
+First inference median (5 trials)	Not measured†	Not measured†
+Total cold-start (container run median)	Not measured†	Not measured†
+Warm inference median (5 trials)	Not measured†	Not measured†
+
+† Measurements could not be collected in the editing environment: the Docker CLI is present, but the Docker daemon is unavailable. Run `./benchmark.ps1` from PowerShell after building both images on a host with Docker. The helper removes and pulls each image for every pull trial, and reports medians for image size, pull, full container run, first inference and warm inference. For GPU results, run it on a host with NVIDIA Container Toolkit and the target GPU; the example falls back to CPU otherwise. The baseline downloads the model at container startup, so its run duration includes network model download while optimized startup uses baked model files. Pull trials are bounded by Docker's local cache and registry behavior and are not equivalent to a first pull from an empty machine.
 
 Do not treat image pull time, model loading time and GPU initialization time as the same measurement.
 
